@@ -87,6 +87,14 @@ Health check:
 curl http://localhost:4000/health
 ```
 
+If you only need to confirm that port `4000` is reachable on a machine without npm installed, run:
+
+```bash
+node scripts/local-health-server.mjs
+```
+
+That fallback serves `/health` without dependencies. Use the full `npm run dev` flow for the production API routes.
+
 Seeded admin:
 
 - Email: `admin@maisonartisan.test`
