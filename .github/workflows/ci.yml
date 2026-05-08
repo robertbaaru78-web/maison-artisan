@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: maison
+          POSTGRES_PASSWORD: maison
+          POSTGRES_DB: maison_artisan
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npx prisma generate
+      - run: npm run build
+        env:
+          DATABASE_URL: postgresql://maison:maison@localhost:5432/maison_artisan?schema=public
+          JWT_ACCESS_SECRET: ci-access-secret-with-enough-length
+          JWT_REFRESH_SECRET: ci-refresh-secret-with-enough-length
+          COOKIE_SECRET: ci-cookie-secret-with-enough-length
